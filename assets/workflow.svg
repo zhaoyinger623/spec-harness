@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 420" width="1120" height="420" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif">
+  <defs>
+    <linearGradient id="bgW" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <marker id="arrW" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/>
+    </marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#FBBF24"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="420" rx="16" fill="url(#bgW)"/>
+
+  <!-- Title -->
+  <text x="560" y="44" text-anchor="middle" fill="#F8FAFC" font-size="21" font-weight="700">全栈研发闭环：从模糊想法到防回归交付，再到复利沉淀</text>
+  <text x="560" y="68" text-anchor="middle" fill="#94A3B8" font-size="13">每个阶段落地真实文件产物 · 独立上下文 Review · 硬护栏自动兜底</text>
+
+  <!-- Step 0 -->
+  <rect x="30" y="102" width="168" height="176" rx="12" fill="#1E293B" stroke="#60A5FA" stroke-width="1.5"/>
+  <rect x="44" y="114" width="68" height="22" rx="11" fill="#1D4ED8"/>
+  <text x="78" y="129" text-anchor="middle" fill="#EFF6FF" font-size="11" font-weight="700">Step 0</text>
+  <text x="114" y="160" text-anchor="middle" fill="#F8FAFC" font-size="15" font-weight="700">项目侦察</text>
+  <text x="114" y="180" text-anchor="middle" fill="#7DD3FC" font-size="11">adapt-project</text>
+  <text x="44" y="206" fill="#CBD5E1" font-size="11.5">• 扫描技术栈与命令</text>
+  <text x="44" y="226" fill="#CBD5E1" font-size="11.5">• 提取团队代码风格</text>
+  <text x="44" y="246" fill="#38BDF8" font-size="11.5">→ project-profile.md</text>
+  <text x="44" y="266" fill="#94A3B8" font-size="10.5">（新项目仅执行 1 次）</text>
+
+  <line x1="198" y1="190" x2="226" y2="190" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrW)"/>
+
+  <!-- Step 1 -->
+  <rect x="234" y="102" width="176" height="176" rx="12" fill="#1E293B" stroke="#818CF8" stroke-width="1.5"/>
+  <rect x="248" y="114" width="68" height="22" rx="11" fill="#4F46E5"/>
+  <text x="282" y="129" text-anchor="middle" fill="#EEF2FF" font-size="11" font-weight="700">Step 1</text>
+  <text x="322" y="160" text-anchor="middle" fill="#F8FAFC" font-size="15" font-weight="700">产品方案与契约</text>
+  <text x="322" y="180" text-anchor="middle" fill="#A5B4FC" font-size="11">product-design</text>
+  <text x="248" y="206" fill="#CBD5E1" font-size="11.5">• 3~5 个关键反问澄清</text>
+  <text x="248" y="226" fill="#CBD5E1" font-size="11.5">• 裁剪 MVP &amp; 状态机</text>
+  <text x="248" y="246" fill="#A5B4FC" font-size="11.5">→ prd.md</text>
+  <text x="248" y="266" fill="#A5B4FC" font-size="11.5">→ mini-spec.md</text>
+
+  <line x1="410" y1="190" x2="438" y2="190" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrW)"/>
+
+  <!-- Step 2 -->
+  <rect x="446" y="102" width="184" height="176" rx="12" fill="#1E293B" stroke="#38BDF8" stroke-width="1.5"/>
+  <rect x="460" y="114" width="68" height="22" rx="11" fill="#0284C7"/>
+  <text x="494" y="129" text-anchor="middle" fill="#F0F9FF" font-size="11" font-weight="700">Step 2</text>
+  <text x="538" y="160" text-anchor="middle" fill="#F8FAFC" font-size="15" font-weight="700">TDD 编码 / 排障</text>
+  <text x="538" y="180" text-anchor="middle" fill="#7DD3FC" font-size="11">tdd-fullstack / debug</text>
+  <text x="460" y="206" fill="#CBD5E1" font-size="11.5">• 先看红灯测试再编码</text>
+  <text x="460" y="226" fill="#CBD5E1" font-size="11.5">• 排障禁盲改 3 次熔断</text>
+  <text x="460" y="246" fill="#34D399" font-size="11.5">• 硬护栏：Type/Lint/单测</text>
+  <text x="460" y="266" fill="#34D399" font-size="11.5">• 反作弊 Diff 扫描</text>
+
+  <line x1="630" y1="190" x2="658" y2="190" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrW)"/>
+
+  <!-- Step 3 -->
+  <rect x="666" y="102" width="212" height="176" rx="12" fill="#1E293B" stroke="#34D399" stroke-width="1.8"/>
+  <rect x="680" y="114" width="68" height="22" rx="11" fill="#059669"/>
+  <text x="714" y="129" text-anchor="middle" fill="#ECFDF5" font-size="11" font-weight="700">Step 3</text>
+  <text x="772" y="160" text-anchor="middle" fill="#F8FAFC" font-size="15" font-weight="700">独立 CR + 有界自修</text>
+  <text x="772" y="180" text-anchor="middle" fill="#6EE7B7" font-size="11">code-review-fix</text>
+  <text x="680" y="206" fill="#CBD5E1" font-size="11.5">• Stage A 审契约符合度</text>
+  <text x="680" y="226" fill="#CBD5E1" font-size="11.5">• Stage B 审质量与安全</text>
+  <text x="680" y="246" fill="#6EE7B7" font-size="11.5">• 仅自动修 Blocker/Major</text>
+  <text x="680" y="266" fill="#FBBF24" font-size="11.5">• 最多2轮 · 爆炸半径熔断</text>
+
+  <line x1="878" y1="190" x2="906" y2="190" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrW)"/>
+
+  <!-- Step 4 -->
+  <rect x="914" y="102" width="176" height="176" rx="12" fill="#1E293B" stroke="#FBBF24" stroke-width="1.5"/>
+  <rect x="928" y="114" width="68" height="22" rx="11" fill="#D97706"/>
+  <text x="962" y="129" text-anchor="middle" fill="#FFFBEB" font-size="11" font-weight="700">Step 4</text>
+  <text x="1002" y="160" text-anchor="middle" fill="#F8FAFC" font-size="15" font-weight="700">复利沉淀升级</text>
+  <text x="1002" y="180" text-anchor="middle" fill="#FDE68A" font-size="11">compound-retro</text>
+  <text x="928" y="206" fill="#CBD5E1" font-size="11.5">• 提炼高频踩坑根因</text>
+  <text x="928" y="226" fill="#FDE68A" font-size="11.5">• 优先下沉 Lint/脚本</text>
+  <text x="928" y="246" fill="#CBD5E1" font-size="11.5">• 更新 CR 清单与经验库</text>
+  <text x="928" y="266" fill="#34D399" font-size="11.5">→ 下一次 AI 更强</text>
+
+  <!-- Compound Feedback Loop Arrow -->
+  <path d="M 1002 278 L 1002 332 L 114 332 L 114 284" fill="none" stroke="#FBBF24" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrAmber)"/>
+  <rect x="355" y="316" width="410" height="30" rx="15" fill="#1E293B" stroke="#FBBF24" stroke-width="1.2"/>
+  <text x="560" y="336" text-anchor="middle" fill="#FDE68A" font-size="12.5" font-weight="600">复利回流：每次 Review 抓出的问题，沉淀为下一次的硬护栏与资产</text>
+
+  <!-- Bottom Safety Bar -->
+  <rect x="30" y="366" width="1060" height="36" rx="8" fill="#0F172A" stroke="#334155" stroke-width="1"/>
+  <text x="560" y="389" text-anchor="middle" fill="#94A3B8" font-size="12">高危人工门禁（暂停问人）：① 改数据库 Schema/Migration   ② 改对外 API 契约   ③ 新增第三方依赖   ④ 改全局鉴权核心逻辑</text>
+</svg>
