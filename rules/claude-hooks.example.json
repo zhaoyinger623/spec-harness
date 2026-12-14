@@ -1,0 +1,15 @@
+{
+  "$comment": "Claude Code 本地 Harness Hook 示例（复制到目标项目的 .claude/settings.local.json，不提交进团队 Git）。作用：在 AI 宣布本轮结束（Stop）时，由客户端确定性强制执行反作弊检查，不靠模型自觉。",
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "spec-harness check ."
+          }
+        ]
+      }
+    ]
+  }
+}

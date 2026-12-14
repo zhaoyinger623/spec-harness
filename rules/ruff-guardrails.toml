@@ -1,0 +1,18 @@
+# spec-harness 推荐的 Python Ruff 确定性护栏片段
+# 用法：将以下配置片段按需合入目标 Python 项目的 pyproject.toml 或 ruff.toml。
+
+[lint]
+# E/F: 基础语法与未定义变量
+# B: flake8-bugbear（含 B006 可变默认参数、B904 异常链丢失）
+# ASYNC: 拦截 async 协程中混用同步阻塞 I/O（如 time.sleep / requests）
+# S: bandit 常见安全漏洞（SQL 拼接、硬编码密码、危险子进程调用）
+# UP: 现代 Python 类型与语法规范
+select = ["E", "F", "B", "ASYNC", "S", "UP"]
+
+# 严禁裸 except 静默吞异常
+extend-select = ["E722"]
+
+[lint.per-file-ignores]
+# 测试文件中允许使用 assert（S101）
+"tests/**/*.py" = ["S101"]
+"**/test_*.py" = ["S101"]
