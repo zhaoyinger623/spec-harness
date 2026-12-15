@@ -1,25 +1,14 @@
-<p align="center">
-  <img src="./assets/hero-banner.jpg" alt="spec-harness banner" width="100%" />
-</p>
+# spec-harness
 
-<h1 align="center">spec-harness</h1>
+> **把你的产品经验、前后端规范与 Code Review 纪律，沉淀成跨模型、零拷贝、软硬护栏结合的个人/团队 AI 工程底座**
 
-<p align="center">
-  <strong>把你的产品经验、前后端规范与 Code Review 纪律，沉淀成跨模型、零拷贝、软硬护栏结合的个人/团队 AI 工程底座</strong>
-</p>
-
-<p align="center">
-  <img src="https://img.shields.io/badge/Node.js-%3E%3D18-339933?style=flat-square&logo=node.js&logoColor=white" alt="Node.js >= 18" />
-  <img src="https://img.shields.io/badge/Dependencies-Zero-38BDF8?style=flat-square" alt="Zero Dependencies" />
-  <img src="https://img.shields.io/badge/Standard-AGENTS.md%20%2B%20SKILL.md%20%2B%20MCP-818CF8?style=flat-square" alt="Open Standards" />
-  <img src="https://img.shields.io/badge/Stack-React%20%7C%20Vue%20%7C%20Python%20%7C%20Java%20%7C%20NestJS-0F172A?style=flat-square" alt="Full Stack" />
-</p>
+`Node.js >= 18` · `零第三方依赖` · `AGENTS.md + SKILL.md + MCP` · `React / Vue / Python / Java / NestJS`
 
 ---
 
 ## 一句话看懂：它解决什么问题？
 
-用 AI 写代码时，每个全栈工程师都会遇到这 4 个痛点——**`spec-harness` 就是为了一次性根治它们**：
+用 AI 写代码时，全栈工程师最常遇到这 4 个痛点——**`spec-harness` 就是为了一次性根治它们**：
 
 | 没有 `spec-harness` 时的痛点 | 用了 `spec-harness` 之后 |
 | :--- | :--- |
@@ -32,19 +21,57 @@
 
 ## 全景架构（3 秒看懂怎么工作）
 
-<p align="center">
-  <img src="./assets/architecture.svg" alt="spec-harness 全景架构图" width="100%" />
-</p>
+```mermaid
+flowchart LR
+    subgraph S1["① 唯一资产底座（本机只存 1 份）"]
+        direction TB
+        SOFT["软约束层：AGENTS.md + 6 大技能 + 分栈 CR 清单 + 产品框架"]
+        HARD["硬约束层：反作弊 Diff 扫描 + 爆炸半径熔断 + pre-commit + Lint 规则包"]
+    end
 
-> **关键设计**：`spec-harness` 永远只存在你本机的一个固定目录，**绝不往每个业务项目里复制代码**。业务项目里只产生项目专属的 `.ai-local/`（自动写入 `.git/info/exclude`，`git status` 100% 干净）。
+    subgraph S2["② 一次安装 · 跨模型分发（spec-harness install）"]
+        direction TB
+        LINK["全局软链自动发现（~/.agents / ~/.claude / ~/.codex / ~/.cursor）"]
+        MCP["本地 CLI + MCP Server（按需检索知识库 / 触发硬护栏）"]
+    end
+
+    subgraph S3["③ 任意业务项目（spec-harness init . 零污染）"]
+        direction TB
+        L1["Layer 1 团队约定（最高优先级，必服从）"]
+        L2["Layer 2 个人工程底线（正交不冲突，必坚持）"]
+        L3["Layer 3 个人偏好（团队无约定时兜底）"]
+        LOCAL[".ai-local/ 本地隐身工作区（.git/info/exclude，git status 100% 干净）"]
+    end
+
+    SOFT --> LINK
+    HARD --> MCP
+    LINK --> L1
+    LINK --> L2
+    MCP --> LOCAL
+    L1 --> L2 --> L3
+```
+
+> **关键设计**：`spec-harness` 永远只存在你本机的一个固定目录，**绝不往每个业务项目里复制代码**。业务项目里只产生项目专属的 `.ai-local/`（自动写入 `.git/info/exclude`，不改 `.gitignore`，`git status` 100% 干净）。
 
 ---
 
 ## 全栈研发闭环（每一步干什么）
 
-<p align="center">
-  <img src="./assets/workflow.svg" alt="spec-harness 全栈研发闭环流程图" width="100%" />
-</p>
+```mermaid
+flowchart LR
+    S0["Step 0 项目侦察\nadapt-project\n产出 project-profile.md"]
+    S1["Step 1 产品方案与契约\nproduct-design\n反问澄清 -> prd.md + mini-spec.md"]
+    S2["Step 2 编码与排障\ntdd-fullstack / systematic-debugging\n先红后绿 · 禁盲改 3 次熔断"]
+    S3["Step 3 两阶段独立 CR + 自修\ncode-review-fix\nStage A 契约 -> Stage B 质量安全\n仅修 Blocker/Major · 最多 2 轮"]
+    S4["Step 4 复利沉淀\ncompound-retro\n优先下沉为 Lint / 脚本规则"]
+
+    GATE["硬护栏门禁：TypeCheck + Lint + 单测 + 反作弊扫描 + 爆炸半径熔断"]
+    HITL["高危人工门禁（暂停问人）：改 DB Schema / 改 API 契约 / 加依赖 / 改全局鉴权"]
+
+    S0 --> S1 --> S2 --> GATE --> S3 --> S4
+    S3 -. "高危变更触发" .-> HITL
+    S4 -. "复利回流：下一次 AI 更强" .-> S0
+```
 
 ---
 
@@ -130,7 +157,7 @@ spec-harness uninstall                      # 卸载全局软链（不删除源�
 
 ```text
 spec-harness/
-├── assets/                                    # README 视觉图与架构图（Banner + SVG）
+├── assets/                                    # 本地演示用高清 Banner 与 SVG 架构图素材
 ├── AGENTS.md                                  # 跨模型全局规范入口（中文输出 + 三层仲裁）
 ├── bin/spec-harness.mjs                       # 零依赖 Node.js CLI
 ├── mcp/server.mjs                             # 本地 MCP stdio 服务（5 个中英双语工具）
