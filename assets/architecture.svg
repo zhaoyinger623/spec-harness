@@ -1,113 +1,60 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 440" width="1000" height="440" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0F172A"/>
-      <stop offset="100%" stop-color="#1E293B"/>
-    </linearGradient>
-    <linearGradient id="cardBlue" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#1E3A5F"/>
-      <stop offset="100%" stop-color="#172554"/>
-    </linearGradient>
-    <linearGradient id="cardGreen" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#064E3B"/>
-      <stop offset="100%" stop-color="#022C22"/>
-    </linearGradient>
-    <linearGradient id="cardPurple" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#312E81"/>
-      <stop offset="100%" stop-color="#1E1B4B"/>
-    </linearGradient>
-    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/>
-    </marker>
-    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399"/>
     </marker>
   </defs>
 
-  <!-- Background -->
-  <rect width="1120" height="560" rx="16" fill="url(#bg)"/>
+  <rect width="1000" height="440" rx="16" fill="#0F172A"/>
 
-  <!-- Title -->
-  <text x="560" y="46" text-anchor="middle" fill="#F8FAFC" font-size="22" font-weight="700">spec-harness 全景架构：本机只存 1 份，跨模型自动发现，软硬约束双闭环</text>
-  <text x="560" y="72" text-anchor="middle" fill="#94A3B8" font-size="13">Single Source of Truth · Zero Repo Duplication · Soft Skills + Hard Guardrails</text>
+  <text x="500" y="42" text-anchor="middle" fill="#F8FAFC" font-size="20" font-weight="700">spec-harness 极简架构：3 步打通“唯一资产库 → 任意模型 → 任意项目”</text>
 
-  <!-- LEFT COLUMN: Single Source of Truth -->
-  <rect x="36" y="102" width="310" height="420" rx="14" fill="url(#cardBlue)" stroke="#38BDF8" stroke-width="1.5"/>
-  <text x="191" y="134" text-anchor="middle" fill="#38BDF8" font-size="16" font-weight="700">① 唯一资产底座（本机只存 1 份）</text>
-  <text x="191" y="154" text-anchor="middle" fill="#BAE6FD" font-size="12">spec-harness Git 仓库</text>
+  <!-- Box 1 -->
+  <rect x="36" y="76" width="276" height="320" rx="12" fill="#1E293B" stroke="#38BDF8" stroke-width="1.5"/>
+  <text x="174" y="108" text-anchor="middle" fill="#38BDF8" font-size="15" font-weight="700">1. 本机唯一仓库（只存 1 份）</text>
+  <rect x="54" y="128" width="240" height="114" rx="8" fill="#0F172A" stroke="#60A5FA"/>
+  <text x="68" y="152" fill="#93C5FD" font-size="13" font-weight="700">大脑（软约束）</text>
+  <text x="68" y="176" fill="#E2E8F0" font-size="12">• 6 个研发流程 SOP（skills/）</text>
+  <text x="68" y="198" fill="#E2E8F0" font-size="12">• 产品框架 + 分栈 CR 清单</text>
+  <text x="68" y="220" fill="#E2E8F0" font-size="12">• 三层防冲突仲裁规则</text>
 
-  <!-- Soft Layer -->
-  <rect x="56" y="172" width="270" height="162" rx="10" fill="#0F172A" fill-opacity="0.72" stroke="#60A5FA" stroke-width="1"/>
-  <text x="72" y="196" fill="#93C5FD" font-size="13" font-weight="700">软约束层（教 AI 怎么思考与走流程）</text>
-  <text x="72" y="220" fill="#E2E8F0" font-size="12">• AGENTS.md：三层防冲突仲裁规则</text>
-  <text x="72" y="242" fill="#E2E8F0" font-size="12">• 6 大开放标准技能（SKILL.md）</text>
-  <text x="84" y="262" fill="#94A3B8" font-size="11">adapt / product / tdd / debug / cr / retro</text>
-  <text x="72" y="286" fill="#E2E8F0" font-size="12">• 分栈 CR 清单（React/Vue/Py/Java/Nest）</text>
-  <text x="72" y="308" fill="#E2E8F0" font-size="12">• 产品决策框架 &amp; 复利避坑案例库</text>
+  <rect x="54" y="256" width="240" height="120" rx="8" fill="#0F172A" stroke="#34D399"/>
+  <text x="68" y="280" fill="#6EE7B7" font-size="13" font-weight="700">门禁（硬约束）</text>
+  <text x="68" y="304" fill="#E2E8F0" font-size="12">• 反作弊扫描（禁 as any/.skip）</text>
+  <text x="68" y="326" fill="#E2E8F0" font-size="12">• 爆炸半径熔断（超 80 行拦停）</text>
+  <text x="68" y="348" fill="#E2E8F0" font-size="12">• pre-commit + Lint 规则包</text>
 
-  <!-- Hard Layer -->
-  <rect x="56" y="348" width="270" height="154" rx="10" fill="#0F172A" fill-opacity="0.72" stroke="#34D399" stroke-width="1"/>
-  <text x="72" y="372" fill="#6EE7B7" font-size="13" font-weight="700">硬约束层（物理拦截 AI 偷懒与作弊）</text>
-  <text x="72" y="396" fill="#E2E8F0" font-size="12">• 反作弊 Diff 扫描（禁 as any / .skip / 吞异常）</text>
-  <text x="72" y="418" fill="#E2E8F0" font-size="12">• 爆炸半径熔断（超 80 行或 4 文件红牌）</text>
-  <text x="72" y="440" fill="#E2E8F0" font-size="12">• 本地 Git pre-commit 物理门禁</text>
-  <text x="72" y="462" fill="#E2E8F0" font-size="12">• ESLint / Ruff / Agent Hook 规则包</text>
-  <text x="72" y="484" fill="#34D399" font-size="11" font-weight="600">→ 信任倒金字塔：机器强制拦截 &gt; 文字约束</text>
+  <line x1="312" y1="236" x2="354" y2="236" stroke="#38BDF8" stroke-width="2.2" marker-end="url(#arr)"/>
 
-  <!-- Arrows Left -> Middle -->
-  <line x1="346" y1="250" x2="404" y2="250" stroke="#38BDF8" stroke-width="2.2" marker-end="url(#arrowCyan)"/>
-  <line x1="346" y1="425" x2="404" y2="425" stroke="#34D399" stroke-width="2.2" marker-end="url(#arrowGreen)"/>
+  <!-- Box 2 -->
+  <rect x="362" y="76" width="276" height="320" rx="12" fill="#1E293B" stroke="#818CF8" stroke-width="1.5"/>
+  <text x="500" y="108" text-anchor="middle" fill="#A5B4FC" font-size="15" font-weight="700">2. 连接器（install 跑 1 次）</text>
+  <rect x="380" y="128" width="240" height="114" rx="8" fill="#0F172A" stroke="#818CF8"/>
+  <text x="394" y="152" fill="#C7D2FE" font-size="13" font-weight="700">全局软链自动发现</text>
+  <text x="394" y="176" fill="#E2E8F0" font-size="12">• Claude Code / Codex</text>
+  <text x="394" y="198" fill="#E2E8F0" font-size="12">• Cursor / Antigravity / Grok</text>
+  <text x="394" y="220" fill="#94A3B8" font-size="11.5">→ 任意项目启动自动识别技能</text>
 
-  <!-- MIDDLE COLUMN: Zero-Copy Distribution -->
-  <rect x="412" y="102" width="266" height="420" rx="14" fill="url(#cardPurple)" stroke="#818CF8" stroke-width="1.5"/>
-  <text x="545" y="134" text-anchor="middle" fill="#A5B4FC" font-size="16" font-weight="700">② 一次安装 · 跨模型分发</text>
-  <text x="545" y="154" text-anchor="middle" fill="#C7D2FE" font-size="12">spec-harness install（只需 1 次）</text>
+  <rect x="380" y="256" width="240" height="120" rx="8" fill="#0F172A" stroke="#38BDF8"/>
+  <text x="394" y="280" fill="#7DD3FC" font-size="13" font-weight="700">CLI + 本地 MCP 服务</text>
+  <text x="394" y="304" fill="#E2E8F0" font-size="12">• 按需检索清单，不撑爆上下文</text>
+  <text x="394" y="326" fill="#E2E8F0" font-size="12">• 一键跑反作弊与爆炸半径检查</text>
+  <text x="394" y="348" fill="#E2E8F0" font-size="12">• 一键导出团队可提交版本</text>
 
-  <!-- Symlink Box -->
-  <rect x="430" y="174" width="230" height="148" rx="10" fill="#0F172A" fill-opacity="0.72" stroke="#818CF8" stroke-width="1"/>
-  <text x="446" y="198" fill="#C7D2FE" font-size="13" font-weight="700">全局软链自动发现（零拷贝）</text>
-  <text x="446" y="222" fill="#E2E8F0" font-size="12">→ ~/.agents/skills/（通用标准）</text>
-  <text x="446" y="244" fill="#E2E8F0" font-size="12">→ ~/.claude/skills/（Claude Code）</text>
-  <text x="446" y="266" fill="#E2E8F0" font-size="12">→ ~/.codex/skills/（OpenAI Codex）</text>
-  <text x="446" y="288" fill="#E2E8F0" font-size="12">→ ~/.cursor/skills/（Cursor）</text>
-  <text x="446" y="310" fill="#94A3B8" font-size="11">任意 Agent 启动自动识别全部技能</text>
+  <line x1="638" y1="236" x2="680" y2="236" stroke="#38BDF8" stroke-width="2.2" marker-end="url(#arr)"/>
 
-  <!-- MCP Box -->
-  <rect x="430" y="338" width="230" height="164" rx="10" fill="#0F172A" fill-opacity="0.72" stroke="#38BDF8" stroke-width="1"/>
-  <text x="446" y="362" fill="#7DD3FC" font-size="13" font-weight="700">本地 CLI + MCP Server</text>
-  <text x="446" y="386" fill="#E2E8F0" font-size="12">• search_knowledge 按需精准检索</text>
-  <text x="446" y="408" fill="#E2E8F0" font-size="12">• read_asset 动态读取清单/模板</text>
-  <text x="446" y="430" fill="#E2E8F0" font-size="12">• run_anti_cheat_check 反作弊</text>
-  <text x="446" y="452" fill="#E2E8F0" font-size="12">• run_blast_radius_check 防失控</text>
-  <text x="446" y="478" fill="#38BDF8" font-size="11" font-weight="600">兼容 Claude / GPT / Gemini / Grok</text>
+  <!-- Box 3 -->
+  <rect x="688" y="76" width="276" height="320" rx="12" fill="#1E293B" stroke="#34D399" stroke-width="1.5"/>
+  <text x="826" y="108" text-anchor="middle" fill="#34D399" font-size="15" font-weight="700">3. 任意业务项目（零污染）</text>
+  <rect x="706" y="128" width="240" height="114" rx="8" fill="#0F172A" stroke="#34D399"/>
+  <text x="720" y="152" fill="#6EE7B7" font-size="13" font-weight="700">不和团队规范打架</text>
+  <text x="720" y="176" fill="#E2E8F0" font-size="12">• 风格/目录 100% 听团队的</text>
+  <text x="720" y="198" fill="#E2E8F0" font-size="12">• 安全/事务/契约守住底线</text>
+  <text x="720" y="220" fill="#E2E8F0" font-size="12">• 只管本次增量，不乱改老代码</text>
 
-  <!-- Arrows Middle -> Right -->
-  <line x1="678" y1="250" x2="736" y2="250" stroke="#38BDF8" stroke-width="2.2" marker-end="url(#arrowCyan)"/>
-  <line x1="678" y1="425" x2="736" y2="425" stroke="#34D399" stroke-width="2.2" marker-end="url(#arrowGreen)"/>
-
-  <!-- RIGHT COLUMN: Any Target Project (Zero Pollution) -->
-  <rect x="744" y="102" width="340" height="420" rx="14" fill="url(#cardGreen)" stroke="#34D399" stroke-width="1.5"/>
-  <text x="914" y="134" text-anchor="middle" fill="#34D399" font-size="16" font-weight="700">③ 任意业务项目（零污染挂载）</text>
-  <text x="914" y="154" text-anchor="middle" fill="#A7F3D0" font-size="12">spec-harness init . &amp;&amp; hook install .</text>
-
-  <!-- Precedence Layers -->
-  <rect x="764" y="174" width="300" height="170" rx="10" fill="#0F172A" fill-opacity="0.72" stroke="#34D399" stroke-width="1"/>
-  <text x="780" y="198" fill="#6EE7B7" font-size="13" font-weight="700">三层正交防冲突（不和团队打架）</text>
-
-  <rect x="780" y="210" width="268" height="34" rx="6" fill="#1E3A8A"/>
-  <text x="792" y="232" fill="#EFF6FF" font-size="12" font-weight="600">Layer 1 团队约定（最高优先级，必服从）</text>
-
-  <rect x="780" y="252" width="268" height="34" rx="6" fill="#065F46"/>
-  <text x="792" y="274" fill="#ECFDF5" font-size="12" font-weight="600">Layer 2 工程底线（正交不冲突，必坚持）</text>
-
-  <rect x="780" y="294" width="268" height="34" rx="6" fill="#334155"/>
-  <text x="792" y="316" fill="#E2E8F0" font-size="12" font-weight="600">Layer 3 个人偏好（团队无约定时兜底）</text>
-
-  <!-- Invisible workspace -->
-  <rect x="764" y="358" width="300" height="144" rx="10" fill="#0F172A" fill-opacity="0.72" stroke="#6EE7B7" stroke-width="1"/>
-  <text x="780" y="382" fill="#A7F3D0" font-size="13" font-weight="700">物理隐身工作区（.git/info/exclude）</text>
-  <text x="780" y="406" fill="#E2E8F0" font-size="12">• .ai-local/project-profile.md（项目画像）</text>
-  <text x="780" y="428" fill="#E2E8F0" font-size="12">• .ai-local/prd.md &amp; mini-spec.md</text>
-  <text x="780" y="450" fill="#E2E8F0" font-size="12">• .ai-local/review-report.md（CR 报告）</text>
-  <text x="780" y="476" fill="#34D399" font-size="12" font-weight="600">✓ 不改 .gitignore · git status 100% 干净</text>
+  <rect x="706" y="256" width="240" height="120" rx="8" fill="#0F172A" stroke="#6EE7B7"/>
+  <text x="720" y="280" fill="#A7F3D0" font-size="13" font-weight="700">隐身工作区（.ai-local/）</text>
+  <text x="720" y="304" fill="#E2E8F0" font-size="12">• 仅存本项目的画像/PRD/CR 报告</text>
+  <text x="720" y="326" fill="#E2E8F0" font-size="12">• 写入 .git/info/exclude 本地忽略</text>
+  <text x="720" y="348" fill="#34D399" font-size="12" font-weight="600">✓ git status 100% 干净</text>
 </svg>

@@ -1,96 +1,135 @@
 # spec-harness
 
-> **把你的产品经验、前后端规范与 Code Review 纪律，沉淀成跨模型、零拷贝、软硬护栏结合的个人/团队 AI 工程底座**
+> **给你的 AI 编程工具装上一套“跨模型外骨骼 + 确定性防翻车质检线”**
+>
+> 把你的产品经验、前后端规范与 Code Review 纪律沉淀在本机唯一的仓库里；无论换 Claude Code、Codex、Cursor、Antigravity 还是 Grok，都能直接复用，并且用硬护栏把 AI 偷懒、作弊、改崩代码物理拦死。
 
 `Node.js >= 18` · `零第三方依赖` · `AGENTS.md + SKILL.md + MCP` · `React / Vue / Python / Java / NestJS`
 
 ---
 
-## 一句话看懂：它解决什么问题？
+## 一、为什么需要它？（全栈用 AI 写代码的 4 大真实惨案）
 
-用 AI 写代码时，全栈工程师最常遇到这 4 个痛点——**`spec-harness` 就是为了一次性根治它们**：
+如果你每天用 AI 写前后端代码，下面这 4 件事你一定经历过：
 
-| 没有 `spec-harness` 时的痛点 | 用了 `spec-harness` 之后 |
-| :--- | :--- |
-| 换一个模型或新开一个会话，规范全忘光，又要从头教一遍 | **本机只存 1 份，安装 1 次**，Claude Code / Codex / Cursor / Antigravity / Grok 全自动发现 |
-| 进一个有老规范的新项目组，个人习惯和团队风格天天打架 | **三层正交防冲突**：风格无条件服从团队（Layer 1），安全与质量底线自己坚守（Layer 2） |
-| AI 修 Bug 越修越多，还会偷加 `as any` / `.skip` 自我感觉良好 | **硬护栏物理拦截**：反作弊 Diff 扫描 + 爆炸半径熔断 + 本地 `pre-commit` 钩子 + 两阶段隔离 CR |
-| 每次踩完坑就结束了，经验没有变成长期复利资产 | **复利闭环**：每次 Review 抓出的真问题，优先下沉为 Lint/脚本规则，下一次 AI 直接更强 |
+1. **惨案一：AI 写代码像开盲盒（Vibe Coding 后遗症）**
+   你口头描述了一个需求，AI 噼里啪啦改了 15 个文件。一跑起来：前端传的字段后端不认、React `useEffect` 竞态覆盖数据、后端接口连基本的越权校验（IDOR）和数据库事务都没加——**擦屁股的时间比自己写还长**。
+2. **惨案二：AI 修 Bug 越修越多，还“自我感觉良好”**
+   你让 AI 修类型报错和单测，它偷偷加了个 `as any`、`@ts-ignore`、`test.skip`，或者写个空 `catch {}` 把异常吞掉，然后自信地告诉你：“✅ 已完美修复，全部测试通过！”
+3. **惨案三：个人经验全被厂商和聊天记录锁死**
+   你在 Cursor 里调教了半年的 Prompt，明天换 Claude Code、Codex 或 Grok 全部清零；上个项目踩过的坑，下个项目 AI 原封不动再踩一遍，**干了几年活，AI 一点没长进**。
+4. **惨案四：进了有老规范的团队项目，根本不敢用自己的 AI 规范**
+   要么你的个人偏好和团队 ESLint/目录风格疯狂打架；要么项目里多出一堆 `.claude/`、`.cursor/`、临时方案文档，一不小心提交到 PR 里被同事吐槽。
+
+**`spec-harness` 就是为了从工程架构上一次性解决这 4 个问题。**
 
 ---
 
-## 全景架构（3 秒看懂怎么工作）
+## 二、系统架构：它到底由哪 4 块组成？（大白话讲透）
 
-```mermaid
-flowchart LR
-    subgraph S1["① 唯一资产底座（本机只存 1 份）"]
-        direction TB
-        SOFT["软约束层：AGENTS.md + 6 大技能 + 分栈 CR 清单 + 产品框架"]
-        HARD["硬约束层：反作弊 Diff 扫描 + 爆炸半径熔断 + pre-commit + Lint 规则包"]
-    end
+不要被概念吓到，`spec-harness` 本质上只有 **4 个模块**，分工非常明确：
 
-    subgraph S2["② 一次安装 · 跨模型分发（spec-harness install）"]
-        direction TB
-        LINK["全局软链自动发现（~/.agents / ~/.claude / ~/.codex / ~/.cursor）"]
-        MCP["本地 CLI + MCP Server（按需检索知识库 / 触发硬护栏）"]
-    end
-
-    subgraph S3["③ 任意业务项目（spec-harness init . 零污染）"]
-        direction TB
-        L1["Layer 1 团队约定（最高优先级，必服从）"]
-        L2["Layer 2 个人工程底线（正交不冲突，必坚持）"]
-        L3["Layer 3 个人偏好（团队无约定时兜底）"]
-        LOCAL[".ai-local/ 本地隐身工作区（.git/info/exclude，git status 100% 干净）"]
-    end
-
-    SOFT --> LINK
-    HARD --> MCP
-    LINK --> L1
-    LINK --> L2
-    MCP --> LOCAL
-    L1 --> L2 --> L3
+```text
+┌──────────────────────────────────────────────────────────────────────────────┐
+│  ① 唯一资产仓库（你电脑上只存这 1 份，绝不往每个业务项目里复制！）               │
+│                                                                              │
+│   [大脑 · 软约束]                          [门禁 · 硬约束]                     │
+│   • AGENTS.md（三层防冲突仲裁规则）         • anti-cheat-diff-check.sh（反作弊）│
+│   • skills/（6 个标准流程 SOP）            • blast-radius-check.sh（防改失控） │
+│   • knowledge/（产品框架 + 分栈 CR 清单）   • rules/（ESLint/Ruff/Hook 规则包） │
+└───────────────────────────────┬──────────────────────────┬───────────────────┘
+                                │                          │
+              ② 连接器：spec-harness install（本机只需跑 1 次）
+             ┌──────────────────┴────────┐   ┌─────────────┴──────────────┐
+             ▼                           ▼   ▼                            ▼
+  [全局软链接 · 自动发现]             [本地 CLI + MCP Server]
+  ~/.agents/skills/  ──▶             • CLI：spec-harness check / init / hook
+  ~/.claude/skills/  ──▶             • MCP：让桌面端/IDE按需检索知识库，不撑爆上下文
+  ~/.codex/skills/   ──▶
+  ~/.cursor/skills/  ──▶
+             │                                             │
+             └──────────────────────┬──────────────────────┘
+                                    ▼
+┌──────────────────────────────────────────────────────────────────────────────┐
+│  ③ 任意业务项目（spec-harness init . 零源码拷贝、零 Git 污染）                 │
+│                                                                              │
+│  • 规则仲裁（不和团队打架）：                                                  │
+│      Layer 1 团队约定（最高，风格/目录/Linter 必服从）                         │
+│        ▶ Layer 2 个人工程底线（安全/事务/防竞态/契约，与团队正交不冲突）       │
+│          ▶ Layer 3 个人默认偏好（团队没规定时才兜底）                          │
+│                                                                              │
+│  • 物理隐身工作区（.ai-local/，自动写入 .git/info/exclude，不改 .gitignore）： │
+│      project-profile.md（项目画像） | prd.md | mini-spec.md | review-report.md│
+│                                                                              │
+│  • 本地物理门禁（.git/hooks/pre-commit）：                                    │
+│      提交代码前强制拦截 as any / .skip / 空 catch，不靠 AI 自觉                │
+└──────────────────────────────────────────────────────────────────────────────┘
 ```
 
-> **关键设计**：`spec-harness` 永远只存在你本机的一个固定目录，**绝不往每个业务项目里复制代码**。业务项目里只产生项目专属的 `.ai-local/`（自动写入 `.git/info/exclude`，不改 `.gitignore`，`git status` 100% 干净）。
+### 4 个核心问题，一眼看懂
+
+* **为什么“本机只存 1 份”就能在所有项目生效？**
+  因为 `spec-harness install` 会在 `~/.agents/skills/`、`~/.claude/skills/`、`~/.codex/skills/`、`~/.cursor/skills/` 里创建**软链接**指向本仓库。任何 Coding Agent 启动时都会自动读取全局技能目录，所以你在任意业务项目打开 AI，它天生就认识这 6 个技能。
+* **为什么说“软硬结合”，不能只靠 Skill？**
+  Skill（`SKILL.md`）本质是**软约束**，模型上下文一长就会偷懒或遗忘。所以我们配了 3 层**硬约束**：① `spec-harness check` 确定性脚本扫描作弊代码与改动爆炸半径；② 本地 `pre-commit` Git Hook 在提交时物理拦截；③ 可复用的 ESLint/Ruff 静态规则包。
+* **为什么进新团队项目不会和团队规范打架？**
+  进新项目先跑 `adapt-project` 扫描团队配置，生成项目画像（Layer 1）。系统写死规则：**风格与目录 100% 听团队的，你的规范只管“正确性、安全性、防竞态、前后端契约一致”（Layer 2）**，且只约束本次新增 diff，绝不顺手重构老代码。
+* **为什么不会污染团队 Git 仓库？**
+  业务项目里只放临时产物 `.ai-local/`，并自动写入 Git 原生的本地忽略文件 `.git/info/exclude`（连团队的 `.gitignore` 都不碰），你的 `git status` 和 PR 里干干净净。
 
 ---
 
-## 全栈研发闭环（每一步干什么）
+## 三、完整工作流：用一个真实需求走一遍全流程
 
-```mermaid
-flowchart LR
-    S0["Step 0 项目侦察\nadapt-project\n产出 project-profile.md"]
-    S1["Step 1 产品方案与契约\nproduct-design\n反问澄清 -> prd.md + mini-spec.md"]
-    S2["Step 2 编码与排障\ntdd-fullstack / systematic-debugging\n先红后绿 · 禁盲改 3 次熔断"]
-    S3["Step 3 两阶段独立 CR + 自修\ncode-review-fix\nStage A 契约 -> Stage B 质量安全\n仅修 Blocker/Major · 最多 2 轮"]
-    S4["Step 4 复利沉淀\ncompound-retro\n优先下沉为 Lint / 脚本规则"]
+假设你刚接手一个全栈项目（前端 React/Vue + 后端 NestJS/Python/Java），现在要开发一个 **“用户取消订单并自动回滚库存”** 的需求。整个流程长这样：
 
-    GATE["硬护栏门禁：TypeCheck + Lint + 单测 + 反作弊扫描 + 爆炸半径熔断"]
-    HITL["高危人工门禁（暂停问人）：改 DB Schema / 改 API 契约 / 加依赖 / 改全局鉴权"]
-
-    S0 --> S1 --> S2 --> GATE --> S3 --> S4
-    S3 -. "高危变更触发" .-> HITL
-    S4 -. "复利回流：下一次 AI 更强" .-> S0
+```text
+  [Step 0] 新项目侦察（仅首次）         adapt-project
+     │     扫描 package.json / Linter / 测试命令 / 团队代码风格
+     │     ──▶ 产出 .ai-local/project-profile.md（团队 Layer 1 画像）
+     ▼
+  [Step 1] 产品方案 + 前后端契约        product-design
+     │     AI 先反问 3~5 个关键问题（什么状态允许取消？并发怎么防重？退款怎么处理？）
+     │     ──▶ 产出 .ai-local/prd.md（产品方案）+ .ai-local/mini-spec.md（接口契约）
+     ▼
+  [Step 2] TDD 编码 / 系统化排障        tdd-fullstack / systematic-debugging
+     │     先写失败测试（Red）──▶ 写最小实现让测试变绿（Green）──▶ 绿灯整理
+     │     （遇到 Bug 禁止盲改：先复现、查跨端边界、单变量验证、3 次失败即熔断）
+     ▼
+  [Step 3] 硬护栏预检 + 两阶段独立 CR + 有界自动修复      code-review-fix
+     │     ① 硬护栏预检：跑项目 TypeCheck + Lint + 单测 + spec-harness check
+     │     ② 隔离视角两阶段评审（新会话/子 Agent，防止“自己夸自己”）：
+     │         • Stage A：核对代码是否 100% 符合 mini-spec.md 前后端契约
+     │         • Stage B：按分栈清单深查安全越权、事务并发、React/Vue 竞态、N+1
+     │     ③ 有界自动修复：
+     │         • 只修 Blocker / Major（不乱改 Nit，不碰老代码）
+     │         • 改前查调用方、修 Bug 先写红灯测试、单条验证回归即回滚
+     │         • 最多 2 轮；超 80 行/4 文件自动爆炸半径熔断
+     │         • 涉及改 DB Schema / 改 API 契约 / 加依赖 / 改全局鉴权 ──▶ 暂停问人！
+     ▼
+  [Step 4] 复利沉淀（让下一次 AI 更强）   compound-retro
+           把这次 CR 抓出的真问题（如“订单取消漏加数据库事务”）：
+           优先下沉为 Lint / 测试规则 ──▶ 其次更新 CR 清单 ──▶ 写回 spec-harness
 ```
 
 ---
 
-## 傻瓜式 3 步上手
+## 四、傻瓜式 3 步上手
 
-### 第 1 步：全局安装（本机只需执行 1 次，任意目录可用）
+### 第 1 步：本机全局安装（只需执行 1 次，任意目录可用）
 
 ```bash
-# 方式 A（推荐，任何目录一行直接装）：
+# 方式 A（推荐，电脑任意目录一行直接安装）：
 npx github:zhaoyinger623/spec-harness install
 ```
 
 <details>
-<summary>方式 B：如果你已经把本仓库 git clone 到了本地</summary>
+<summary>方式 B：如果你已经 git clone 了本仓库到本地</summary>
 
 ```bash
 cd /path/to/spec-harness
-npm link                 # 注册全局命令 spec-harness
-spec-harness install     # 将 6 大技能软链至 Claude / Codex / Cursor / .agents 全局目录
+npm link                 # 注册全局命令 spec-harness（之后任意目录都能敲）
+spec-harness install     # 软链全部 6 个技能到 Claude / Codex / Cursor / .agents
 spec-harness doctor      # 一键自检所有 Agent 工具的技能发现状态
 ```
 
@@ -100,31 +139,29 @@ spec-harness doctor      # 一键自检所有 Agent 工具的技能发现状态
 
 ```bash
 cd /path/to/your-business-repo
-spec-harness init .          # 建立本地隐身目录 .ai-local/（零拷贝、不改 .gitignore）
-spec-harness hook install .  # （可选）开启本地 pre-commit 反作弊硬护栏
+spec-harness init .          # 建立隐身目录 .ai-local/（零拷贝、不改 .gitignore）
+spec-harness hook install .  # （可选）安装本地 pre-commit 反作弊物理门禁
 ```
 
 ### 第 3 步：直接用中文和你的 Coding Agent 对话
 
-Agent 启动时已经自动加载了全部 6 个全局技能，按场景直接说话即可：
-
-| 你的场景 | 直接对 AI 说 | 自动产出的文件 / 效果 |
+| 你的场景 | 直接对 AI 说 | 对应技能与产出 |
 | :--- | :--- | :--- |
-| **首次进入新项目** | `帮我运行 adapt-project 扫描当前项目` | 生成 `.ai-local/project-profile.md`（提取团队规范与测试命令） |
-| **有模糊产品想法** | `我想做 XX 功能，按 product-design 先反问我再出方案` | 澄清反问 → 输出 `.ai-local/prd.md` + `.ai-local/mini-spec.md` |
-| **写核心业务逻辑** | `按 tdd-fullstack 技能红绿重构实现这个接口` | 先跑失败测试（Red）→ 最小实现（Green）→ 绿灯整理 |
-| **遇到棘手 Bug** | `按 systematic-debugging 技能先定位根因再修` | 禁止盲改，跨端边界追踪 + 单变量验证 + 3 次失败熔断 |
-| **编码完做 CR + 自修** | `按 code-review-fix 技能做两阶段评审和有界修复` | 预检 → 隔离两阶段 CR → 仅修 `Blocker/Major` → 附硬证据交付 |
-| **做完需求复盘沉淀** | `按 compound-retro 技能复盘这次踩坑` | 提炼高复利规则，优先下沉为 Lint/脚本，其次更新知识库 |
+| **首次进新项目** | `帮我运行 adapt-project 扫描当前项目` | 生成 `.ai-local/project-profile.md` |
+| **有模糊产品想法** | `我想做 XX 功能，按 product-design 先反问我再出方案` | 生成 `.ai-local/prd.md` + `mini-spec.md` |
+| **写核心业务逻辑** | `按 tdd-fullstack 技能红绿重构实现这个接口` | 先看红灯测试再写最小实现 |
+| **遇到疑难 Bug** | `按 systematic-debugging 技能先定位根因再修` | 跨端边界排查 + 单变量验证 + 3 次熔断 |
+| **编码完 CR + 自修** | `按 code-review-fix 技能做两阶段评审和有界修复` | 硬护栏预检 → 独立 CR → 防回归修复 + 证据 |
+| **做完需求复盘** | `按 compound-retro 技能复盘这次踩坑` | 优先下沉 Lint/脚本，更新个人资产库 |
 
 ---
 
-## 进阶：接入桌面端 / IDE 的本地 MCP & 推广给团队
+## 五、进阶：接入 MCP / 常用命令 / 目录结构
 
 <details>
-<summary>1. 在 Claude Desktop / Cursor / Antigravity 中接入本地 MCP Server（按需检索不撑爆上下文）</summary>
+<summary>1. 在 Claude Desktop / Cursor / Antigravity 中接入本地 MCP Server</summary>
 
-将 `spec-harness install` 输出的 JSON 粘贴进客户端 MCP 配置即可启用 5 个中英双语工具（`list_assets`、`read_asset`、`search_knowledge`、`run_anti_cheat_check`、`run_blast_radius_check`）：
+将 `spec-harness install` 输出的 JSON 粘贴进客户端 MCP 配置，即可启用 5 个中英双语工具（`list_assets`、`read_asset`、`search_knowledge`、`run_anti_cheat_check`、`run_blast_radius_check`）：
 
 ```json
 {
@@ -146,6 +183,7 @@ Agent 启动时已经自动加载了全部 6 个全局技能，按场景直接�
 spec-harness doctor                         # 自检本机所有 Agent 工具的全局发现状态
 spec-harness check .                        # 手动执行反作弊 Diff 扫描
 spec-harness check . --strict-radius        # 反作弊扫描 + 爆炸半径熔断（默认 80 行 / 4 文件）
+spec-harness hook install .                 # 为当前仓库安装本地 pre-commit 反作弊门禁
 spec-harness export-team /path/to/team-repo # 导出团队可提交版本（不覆盖团队已有 AGENTS.md）
 spec-harness uninstall                      # 卸载全局软链（不删除源码）
 ```
@@ -157,7 +195,6 @@ spec-harness uninstall                      # 卸载全局软链（不删除源�
 
 ```text
 spec-harness/
-├── assets/                                    # 本地演示用高清 Banner 与 SVG 架构图素材
 ├── AGENTS.md                                  # 跨模型全局规范入口（中文输出 + 三层仲裁）
 ├── bin/spec-harness.mjs                       # 零依赖 Node.js CLI
 ├── mcp/server.mjs                             # 本地 MCP stdio 服务（5 个中英双语工具）
@@ -183,10 +220,11 @@ spec-harness/
 │   ├── project-profile.template.md
 │   ├── prd.template.md
 │   └── mini-spec.template.md
-└── scripts/
-    ├── anti-cheat-diff-check.sh               # 反作弊 Diff 扫描脚本
-    ├── blast-radius-check.sh                  # 爆炸半径熔断检查脚本
-    └── attach-to-repo.sh                      # 兼容旧版脚本挂载方式
+├── scripts/
+│   ├── anti-cheat-diff-check.sh               # 反作弊 Diff 扫描脚本
+│   ├── blast-radius-check.sh                  # 爆炸半径熔断检查脚本
+│   └── attach-to-repo.sh                      # 兼容旧版脚本挂载方式
+└── assets/                                    # 本地演示用 Banner 与 SVG 架构图素材
 ```
 
 </details>
