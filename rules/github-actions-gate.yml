@@ -1,0 +1,25 @@
+# spec-harness 团队级 GitHub Actions 硬护栏门禁模板
+# 用法：复制到团队仓库的 .github/workflows/spec-harness-gate.yml
+# 作用：每次提 PR 时在云端强制执行反作弊 Diff 扫描（拦截 as any / .skip / 空 catch），
+#       即使开发者本地忘了装 Git Hook，也能在合并前物理拦截 AI Slop。
+
+name: spec-harness Guardrail Gate
+
+on:
+  pull_request:
+    branches: [main, master, develop]
+
+jobs:
+  anti-cheat-and-radius:
+    name: 反作弊与代码护栏检查
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run spec-harness anti-cheat diff check
+        run: |
+          chmod +x scripts/anti-cheat-diff-check.sh
+          ./scripts/anti-cheat-diff-check.sh . "origin/${{ github.base_ref }}...HEAD"

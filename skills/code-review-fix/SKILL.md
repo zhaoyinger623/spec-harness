@@ -15,10 +15,10 @@ description: 当完成前后端代码编写，需要执行确定性预检、两�
 1. **目标变更**：`git diff`（包含暂存与未暂存改动；若用户指定了分支/提交范围，则以指定范围为准）。
 2. **Layer 1 团队画像**：读取 `.ai-local/project-profile.md`（若不存在，先快速探测构建/类型/Lint/测试命令，并提示用户后续运行 `adapt-project`）。
 3. **契约基准（可选）**：若存在 `.ai-local/mini-spec.md` 或 `.ai-local/prd.md`，一并加载用于 Stage A 契约符合度审查。
-4. **按需加载 Layer 2 清单**（禁止全量塞入无关技术栈；优先通过 MCP 工具 `read_asset` 或 `spec-harness read <path>` 加载）：
+4. **按需加载 Layer 2 清单与深度指南**（遵循 `knowledge/INDEX.md` 智能路由，禁止全量塞入无关技术栈；优先通过 MCP 工具 `read_asset` 或 `spec-harness read <path>` 加载）：
    - 始终加载：`knowledge/review-checklists/common-contract.md`
-   - 若 diff 涉及 `.tsx`/`.jsx`/`.ts`/`.js`/`.vue`（前端目录）：加载 `knowledge/review-checklists/frontend-react-vue.md`
-   - 若 diff 涉及 `.py`/`.java` 或后端 `.ts`（NestJS）：加载 `knowledge/review-checklists/backend-python-java-nestjs.md`
+   - 若 diff 涉及前端（`.tsx`/`.jsx`/`.vue`/前端 `.ts`）：加载 `knowledge/review-checklists/frontend-react-vue.md`（必要时按需查阅 `knowledge/frontend/react-best-practices.md`、`vue-best-practices.md` 或 `typescript-strict.md`）
+   - 若 diff 涉及后端（`.py`/`.java`/后端 `.ts`）：加载 `knowledge/review-checklists/backend-python-java-nestjs.md`（涉及安全/事务/接口契约时，按需查阅 `knowledge/fullstack/security-owasp-baseline.md`、`database-transactions.md`、`api-contract-design.md`）
 
 ---
 

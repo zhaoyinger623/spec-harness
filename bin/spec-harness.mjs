@@ -24,6 +24,7 @@ const GLOBAL_SKILL_DIRS = [
 
 const CONFIG_DIR = path.join(HOME, '.config', 'spec-harness');
 const CONFIG_ROOT_FILE = path.join(CONFIG_DIR, 'root');
+const CONFIG_PACKS_FILE = path.join(CONFIG_DIR, 'packs.json');
 const LOCAL_BIN_DIR = path.join(HOME, '.local', 'bin');
 const LOCAL_BIN_LINK = path.join(LOCAL_BIN_DIR, 'spec-harness');
 
@@ -33,29 +34,45 @@ const HOOK_END = '# <<< spec-harness pre-commit <<<';
 const ECOSYSTEM_PACKS = {
   react: {
     label: 'React / Next.js（Vercel 官方 70+ 条性能与组件规则）',
-    args: ['-y', 'skills', 'add', 'vercel-labs/agent-skills', '--skill', 'vercel-react-best-practices'],
+    args: ['-y', 'skills', 'add', '-g', 'vercel-labs/agent-skills', '--skill', 'vercel-react-best-practices'],
   },
   vue: {
     label: 'Vue / Vite / TS（Anthony Fu 核心生态最佳实践）',
-    args: ['-y', 'skills', 'add', 'antfu/skills', '--skill', 'antfu'],
+    args: ['-y', 'skills', 'add', '-g', 'antfu/skills', '--skill', 'antfu'],
   },
   nestjs: {
     label: 'NestJS（40 条企业级 DI、DTO 与安全守卫规则）',
-    args: ['-y', 'skills', 'add', 'kadajett/agent-nestjs-skills', '--skill', 'nestjs-best-practices'],
+    args: ['-y', 'skills', 'add', '-g', 'kadajett/agent-nestjs-skills', '--skill', 'nestjs-best-practices'],
   },
   python: {
     label: 'Python / FastAPI（生产级异步与接口最佳实践）',
-    args: ['-y', 'skills', 'add', 'Mindrally/skills', '--skill', 'python', '--skill', 'fastapi-python'],
+    args: ['-y', 'skills', 'add', '-g', 'Mindrally/skills', '--skill', 'python', '--skill', 'fastapi-python'],
   },
   security: {
     label: '安全审计（Trail of Bits 漏洞与安全代码审查）',
-    args: ['-y', 'skills', 'add', 'trailofbits/skills'],
+    args: ['-y', 'skills', 'add', '-g', 'trailofbits/skills'],
   },
   superpowers: {
     label: '工程工作流（obra/superpowers 原版完整包）',
-    args: ['-y', 'skills', 'add', 'obra/superpowers'],
+    args: ['-y', 'skills', 'add', '-g', 'obra/superpowers'],
   },
 };
+
+function readInstalledPacks() {
+  try {
+    if (fs.existsSync(CONFIG_PACKS_FILE)) {
+      return JSON.parse(fs.readFileSync(CONFIG_PACKS_FILE, 'utf8'));
+    }
+  } catch {
+    // ignore corrupted cache
+  }
+  return {};
+}
+
+function saveInstalledPacks(packsObj) {
+  fs.mkdirSync(CONFIG_DIR, { recursive: true });
+  fs.writeFileSync(CONFIG_PACKS_FILE, `${JSON.stringify(packsObj, null, 2)}\n`, 'utf8');
+}
 
 function detectTechStacks(targetRepo) {
   const detected = new Set();
@@ -331,13 +348,16 @@ function cmdInit(targetArg = '.') {
 
 function cmdPack(args) {
   const dryRun = args.includes('--dry-run');
+  const force = args.includes('--force');
   const positional = args.filter((a) => !a.startsWith('-'));
   const sub = positional[0] || 'auto';
+  const installedCache = readInstalledPacks();
 
   if (sub === 'list') {
-    console.log('可用精选开源扩展包（均基于开放 npx skills 生态）：');
+    console.log('可用精选开源扩展包（全局安装 1 次，跨项目永久复用）：');
     for (const [key, info] of Object.entries(ECOSYSTEM_PACKS)) {
-      console.log(`  - ${key.padEnd(13)} ${info.label}`);
+      const tag = installedCache[key] ? ' [本机已安装]' : '';
+      console.log(`  - ${key.padEnd(13)} ${info.label}${tag}`);
     }
     console.log('\n推荐使用自动识别模式（无需手选技术栈）：spec-harness pack auto [目标项目目录]');
     return;
@@ -356,10 +376,10 @@ function cmdPack(args) {
     toInstall = stacks.filter((s) => ECOSYSTEM_PACKS[s]);
     const unsupported = stacks.filter((s) => !ECOSYSTEM_PACKS[s]);
     if (unsupported.length > 0) {
-      console.log(`[说明] ${unsupported.join('、')} 已由内置中文黄金清单完整覆盖，无需额外外挂包。`);
+      console.log(`[说明] ${unsupported.join('、')} 已由内置中文深度规范完整覆盖，无需额外外挂包。`);
     }
     if (toInstall.length === 0) {
-      console.log('[完成] 当前技术栈均已由 spec-harness 内置清单覆盖，直接可用。');
+      console.log('[完成] 当前技术栈均已由 spec-harness 内置规范覆盖，直接可用。');
       return;
     }
   } else {
@@ -374,7 +394,11 @@ function cmdPack(args) {
 
   for (const name of toInstall) {
     const pack = ECOSYSTEM_PACKS[name];
-    console.log(`\n>>> 准备安装扩展包 [${name}]：${pack.label}`);
+    if (installedCache[name] && !force) {
+      console.log(`[已安装，跳过重复拉取] ${name}（本机全局已有，跨项目直接复用；如需强制更新请加 --force）`);
+      continue;
+    }
+    console.log(`\n>>> 准备全局安装扩展包 [${name}]：${pack.label}`);
     console.log(`    执行命令：npx ${pack.args.join(' ')}`);
     if (dryRun) {
       console.log('    [预览模式 --dry-run] 已跳过实际网络下载。');
@@ -382,9 +406,11 @@ function cmdPack(args) {
     }
     try {
       execFileSync('npx', pack.args, { stdio: 'inherit' });
-      console.log(`[成功] 扩展包 [${name}] 安装完成。`);
+      installedCache[name] = { installedAt: new Date().toISOString() };
+      saveInstalledPacks(installedCache);
+      console.log(`[成功] 扩展包 [${name}] 已全局安装，后续项目将自动跳过重复拉取。`);
     } catch {
-      console.error(`[提示] 扩展包 [${name}] 网络拉取失败（可能受 GitHub 网络限制）。不影响正常使用，spec-harness 内置中文黄金清单已完全离线就绪。`);
+      console.error(`[提示] 扩展包 [${name}] 网络拉取失败（可能受 GitHub 网络限制）。不影响正常使用，spec-harness 内置中文深度规范已完全离线就绪。`);
     }
   }
 

@@ -170,7 +170,18 @@ spec-harness pack auto .     # （可选）按自动识别出的技术栈，一�
 
 ---
 
-## 五、进阶：接入 MCP / 常用命令 / 目录结构
+## 五、内置深度规范库与标杆范例（离线可用，按需加载）
+
+`spec-harness` 采用 **“瘦入口 + 厚知识库 + 智能路由（`knowledge/INDEX.md`）”** 设计——内置 10 份经过行业验证、带 `❌ 反例 / ✅ 正例` 代码的中文深度规范，既足够专业厚实，又按改动文件动态加载不撑爆上下文：
+
+* **前端深度规范（`knowledge/frontend/`）**：`react-best-practices.md`（融合 Vercel React 最佳实践）、`vue-best-practices.md`（Vue 3 & Antfu 精华）、`typescript-strict.md`（Matt Pocock 严格类型模式）
+* **后端深度规范（`knowledge/backend/`）**：`nestjs-architecture.md`（NestJS 企业级分层与白名单）、`python-fastapi.md`（防异步阻塞 I/O 与 Pydantic v2）、`java-spring.md`（`@Transactional` 失效陷阱与 NPE 治理）
+* **全栈跨端红线（`knowledge/fullstack/`）**：`api-contract-design.md`、`security-owasp-baseline.md`（OWASP & Trail of Bits）、`database-transactions.md`（并发 CAS 与防 N+1）、`testing-strategy.md`
+* **真实标杆成品范例（`examples/cancel-order/`）**：完整展示了「用户取消订单并回滚库存」的 [`prd.md`](./examples/cancel-order/prd.md)、[`mini-spec.md`](./examples/cancel-order/mini-spec.md) 与 [`review-report.md`](./examples/cancel-order/review-report.md)，新人点开即知交付水准。
+
+---
+
+## 六、进阶：接入 MCP / 常用命令 / 目录结构
 
 <details>
 <summary>1. 在 Claude Desktop / Cursor / Antigravity 中接入本地 MCP Server</summary>
@@ -224,14 +235,18 @@ spec-harness/
 ├── rules/                                     # 可复用的确定性硬护栏配置片段
 │   ├── eslint-guardrails.mjs                  # React / Vue / TS ESLint 强约束片段
 │   ├── ruff-guardrails.toml                   # Python Ruff 强约束片段
+│   ├── java-checkstyle-guardrails.xml         # Java Checkstyle 强约束片段
+│   ├── github-actions-gate.yml                # 团队 PR 云端 CI 反作弊门禁模板
 │   └── claude-hooks.example.json              # Claude Code 自动拦截 Hook 模板
-├── knowledge/
+├── knowledge/                                 # 模块化中文深度知识库（按 INDEX.md 按需加载）
+│   ├── INDEX.md                               # 智能路由索引表
+│   ├── frontend/                              # React / Vue / TypeScript 深度指南
+│   ├── backend/                               # NestJS / Python FastAPI / Java Spring 深度指南
+│   ├── fullstack/                             # API 契约 / OWASP 安全 / 数据库事务 / 测试策略
 │   ├── product-principles/product-framework.md
-│   ├── review-checklists/
-│   │   ├── common-contract.md
-│   │   ├── frontend-react-vue.md
-│   │   └── backend-python-java-nestjs.md
+│   ├── review-checklists/                     # 通用 / 前端 / 后端分栈 CR 清单
 │   └── lessons-learned/README.md
+├── examples/cancel-order/                     # 真实全栈标杆成品范例（PRD + 契约 + CR 报告）
 ├── templates/
 │   ├── project-profile.template.md
 │   ├── prd.template.md
