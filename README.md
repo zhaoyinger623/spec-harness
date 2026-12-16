@@ -66,6 +66,19 @@
 └──────────────────────────────────────────────────────────────────────────────┘
 ```
 
+### 6 个核心目录的区别（用“医院看病”类比，10 秒看懂）
+
+把 AI 想象成一名全能医生，`spec-harness` 就是整套高标准诊所体系：
+
+| 目录 / 文件 | 一句话定位 | 医院类比 | 它回答什么问题？ |
+| :--- | :--- | :--- | :--- |
+| **`AGENTS.md`** | **总宪章** | 挂在墙上的《医院总则》 | 底线是什么？冲突听谁的？（必须说中文、团队规范优先、禁作弊） |
+| **`skills/`** | **动作流程（SOP）** | 《问诊/手术标准操作步骤》 | **“怎么一步步干活？”**（先预检 → 再隔离评审 → 再逐条修） |
+| **`knowledge/`** | **经验与标准（书本）** | 《专科诊疗手册 & 错题本》 | **“凭什么标准判断好坏？”**（已内置 React/Vue/NestJS/Python/Java 黄金红线） |
+| **`templates/`** | **空白表格（格式）** | 《空白病历单 / 化验单》 | **“产出物长什么样？”**（PRD、接口契约、项目画像模板） |
+| **`scripts/` & `rules/`** | **硬护栏（仪器）** | 血检仪、门禁闸机 | **“机器怎么强制拦住造假？”**（抓 `as any`/`.skip`/超 80 行） |
+| **`bin/` & `mcp/`** | **连接器（插座）** | 挂号系统 & 内网资料检索 | **“怎么接到不同 AI 工具上？”**（全局软链 + 按需检索不撑爆上下文） |
+
 ### 4 个核心问题，一眼看懂
 
 * **为什么“本机只存 1 份”就能在所有项目生效？**
@@ -139,8 +152,9 @@ spec-harness doctor      # 一键自检所有 Agent 工具的技能发现状态
 
 ```bash
 cd /path/to/your-business-repo
-spec-harness init .          # 建立隐身目录 .ai-local/（零拷贝、不改 .gitignore）
+spec-harness init .          # 自动识别技术栈 + 建立隐身目录 .ai-local/（零拷贝、不改 .gitignore）
 spec-harness hook install .  # （可选）安装本地 pre-commit 反作弊物理门禁
+spec-harness pack auto .     # （可选）按自动识别出的技术栈，一键加装大厂完整开源扩展包
 ```
 
 ### 第 3 步：直接用中文和你的 Coding Agent 对话
@@ -181,6 +195,8 @@ spec-harness hook install .  # （可选）安装本地 pre-commit 反作弊物�
 
 ```bash
 spec-harness doctor                         # 自检本机所有 Agent 工具的全局发现状态
+spec-harness pack auto .                    # 自动识别项目技术栈并按需安装大厂完整扩展包（支持 --dry-run 预览）
+spec-harness pack list                      # 查看所有精选开源扩展包
 spec-harness check .                        # 手动执行反作弊 Diff 扫描
 spec-harness check . --strict-radius        # 反作弊扫描 + 爆炸半径熔断（默认 80 行 / 4 文件）
 spec-harness hook install .                 # 为当前仓库安装本地 pre-commit 反作弊门禁

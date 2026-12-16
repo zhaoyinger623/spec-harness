@@ -30,6 +30,76 @@ const LOCAL_BIN_LINK = path.join(LOCAL_BIN_DIR, 'spec-harness');
 const HOOK_START = '# >>> spec-harness pre-commit >>>';
 const HOOK_END = '# <<< spec-harness pre-commit <<<';
 
+const ECOSYSTEM_PACKS = {
+  react: {
+    label: 'React / Next.js（Vercel 官方 70+ 条性能与组件规则）',
+    args: ['-y', 'skills', 'add', 'vercel-labs/agent-skills', '--skill', 'vercel-react-best-practices'],
+  },
+  vue: {
+    label: 'Vue / Vite / TS（Anthony Fu 核心生态最佳实践）',
+    args: ['-y', 'skills', 'add', 'antfu/skills', '--skill', 'antfu'],
+  },
+  nestjs: {
+    label: 'NestJS（40 条企业级 DI、DTO 与安全守卫规则）',
+    args: ['-y', 'skills', 'add', 'kadajett/agent-nestjs-skills', '--skill', 'nestjs-best-practices'],
+  },
+  python: {
+    label: 'Python / FastAPI（生产级异步与接口最佳实践）',
+    args: ['-y', 'skills', 'add', 'Mindrally/skills', '--skill', 'python', '--skill', 'fastapi-python'],
+  },
+  security: {
+    label: '安全审计（Trail of Bits 漏洞与安全代码审查）',
+    args: ['-y', 'skills', 'add', 'trailofbits/skills'],
+  },
+  superpowers: {
+    label: '工程工作流（obra/superpowers 原版完整包）',
+    args: ['-y', 'skills', 'add', 'obra/superpowers'],
+  },
+};
+
+function detectTechStacks(targetRepo) {
+  const detected = new Set();
+  const ignoreDirs = new Set(['node_modules', '.git', '.ai-local', 'dist', 'build', 'target', '.venv', 'venv', '__pycache__']);
+
+  function scanDir(dir, depth) {
+    if (depth > 2 || !fs.existsSync(dir)) return;
+    let entries;
+    try {
+      entries = fs.readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+
+    for (const entry of entries) {
+      const full = path.join(dir, entry.name);
+      if (entry.isFile()) {
+        if (entry.name === 'package.json') {
+          try {
+            const pkg = JSON.parse(fs.readFileSync(full, 'utf8'));
+            const deps = { ...(pkg.dependencies || {}), ...(pkg.devDependencies || {}) };
+            if (deps.react || deps.next) detected.add('react');
+            if (deps.vue || deps.nuxt) detected.add('vue');
+            if (deps['@nestjs/core']) detected.add('nestjs');
+          } catch {
+            // 忽略非法 JSON
+          }
+        } else if (entry.name === 'nest-cli.json') {
+          detected.add('nestjs');
+        } else if (['pyproject.toml', 'requirements.txt', 'Pipfile', 'setup.py'].includes(entry.name)) {
+          detected.add('python');
+        } else if (['pom.xml', 'build.gradle', 'build.gradle.kts'].includes(entry.name)) {
+          detected.add('java');
+        }
+      } else if (entry.isDirectory() && !ignoreDirs.has(entry.name) && depth < 2) {
+        scanDir(full, depth + 1);
+      }
+    }
+  }
+
+  scanDir(targetRepo, 0);
+  return Array.from(detected).sort();
+}
+
 function getSkills() {
   const skillsDir = path.join(HARNESS_ROOT, 'skills');
   if (!fs.existsSync(skillsDir)) return [];
@@ -244,7 +314,81 @@ function cmdInit(targetArg = '.') {
   const aiLocalDir = path.join(targetRepo, '.ai-local');
   fs.mkdirSync(aiLocalDir, { recursive: true });
   console.log(`[成功] 目标项目本地工作区已就绪：${aiLocalDir}（零源码拷贝，git status 保持干净）`);
+
+  const stacks = detectTechStacks(targetRepo);
+  if (stacks.length > 0) {
+    console.log(`[自动识别技术栈] 检测到：${stacks.join('、')}（内置中文黄金 CR 清单已就绪，离线即用）`);
+    const packable = stacks.filter((s) => ECOSYSTEM_PACKS[s]);
+    if (packable.length > 0) {
+      console.log(`[可选增强] 如需自动拉取对应大厂完整开源扩展包，执行：spec-harness pack auto .`);
+    }
+  } else {
+    console.log('[自动识别技术栈] 暂未检测到常见配置文件，通用中文工程清单已就绪。');
+  }
+
   console.log('\n下一步：直接在你的 Coding Agent 中说“帮我运行 adapt-project 扫描当前项目”即可。');
+}
+
+function cmdPack(args) {
+  const dryRun = args.includes('--dry-run');
+  const positional = args.filter((a) => !a.startsWith('-'));
+  const sub = positional[0] || 'auto';
+
+  if (sub === 'list') {
+    console.log('可用精选开源扩展包（均基于开放 npx skills 生态）：');
+    for (const [key, info] of Object.entries(ECOSYSTEM_PACKS)) {
+      console.log(`  - ${key.padEnd(13)} ${info.label}`);
+    }
+    console.log('\n推荐使用自动识别模式（无需手选技术栈）：spec-harness pack auto [目标项目目录]');
+    return;
+  }
+
+  let toInstall = [];
+  if (sub === 'auto') {
+    const targetDir = path.resolve(positional[1] || '.');
+    const stacks = detectTechStacks(targetDir);
+    console.log(`正在扫描项目技术栈：${targetDir}`);
+    if (stacks.length === 0) {
+      console.log('[提示] 未检测到 React/Vue/NestJS/Python/Java 配置文件。你可以先使用内置通用清单，或执行 `spec-harness pack list` 手动挑选。');
+      return;
+    }
+    console.log(`[自动识别结果] 检测到技术栈：${stacks.join('、')}`);
+    toInstall = stacks.filter((s) => ECOSYSTEM_PACKS[s]);
+    const unsupported = stacks.filter((s) => !ECOSYSTEM_PACKS[s]);
+    if (unsupported.length > 0) {
+      console.log(`[说明] ${unsupported.join('、')} 已由内置中文黄金清单完整覆盖，无需额外外挂包。`);
+    }
+    if (toInstall.length === 0) {
+      console.log('[完成] 当前技术栈均已由 spec-harness 内置清单覆盖，直接可用。');
+      return;
+    }
+  } else {
+    for (const name of positional) {
+      if (!ECOSYSTEM_PACKS[name]) {
+        console.error(`[错误] 未知扩展包：${name}。请运行 spec-harness pack list 查看可用列表。`);
+        process.exit(2);
+      }
+      toInstall.push(name);
+    }
+  }
+
+  for (const name of toInstall) {
+    const pack = ECOSYSTEM_PACKS[name];
+    console.log(`\n>>> 准备安装扩展包 [${name}]：${pack.label}`);
+    console.log(`    执行命令：npx ${pack.args.join(' ')}`);
+    if (dryRun) {
+      console.log('    [预览模式 --dry-run] 已跳过实际网络下载。');
+      continue;
+    }
+    try {
+      execFileSync('npx', pack.args, { stdio: 'inherit' });
+      console.log(`[成功] 扩展包 [${name}] 安装完成。`);
+    } catch {
+      console.error(`[提示] 扩展包 [${name}] 网络拉取失败（可能受 GitHub 网络限制）。不影响正常使用，spec-harness 内置中文黄金清单已完全离线就绪。`);
+    }
+  }
+
+  console.log('\n[防冲突提醒] 所有外挂开源扩展包均自动受 AGENTS.md 约束：遇到风格偏好冲突时，无条件服从团队 Layer 1 规范。');
 }
 
 function cmdHook(subCmd, targetArg = '.') {
@@ -407,7 +551,8 @@ function cmdHelp() {
   spec-harness install                         本机全局安装技能软链与 CLI（只需执行 1 次）
   spec-harness uninstall                       卸载全局软链（不删源码）
   spec-harness doctor                          自检各 Agent 工具全局发现与环境状态
-  spec-harness init [仓库目录]                  为目标仓库建立无痕 .ai-local/（零源码拷贝）
+  spec-harness init [仓库目录]                  为目标仓库建立无痕 .ai-local/ 并自动识别技术栈
+  spec-harness pack [auto|list|<栈>]           自动识别项目技术栈并按需安装大厂开源扩展包
   spec-harness hook <install|uninstall> [目录]  安装/卸载目标仓库本地 pre-commit 硬护栏
   spec-harness check [目录] [--strict-radius]   执行反作弊 Diff 扫描（可选开启爆炸半径熔断）
   spec-harness list                            列出所有技能、知识库、规则片段与模板
@@ -431,6 +576,9 @@ switch (command) {
     break;
   case 'init':
     cmdInit(rest[0]);
+    break;
+  case 'pack':
+    cmdPack(rest);
     break;
   case 'hook':
     cmdHook(rest[0], rest[1]);
