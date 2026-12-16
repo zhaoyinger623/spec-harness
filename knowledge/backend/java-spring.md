@@ -1,53 +1,64 @@
-# Java / Spring Boot 生产级编码规范（`java-spring.md`）
+# Java / Spring Boot 生产级编码与架构规范（`java-spring.md`）
 
-> 适用范围：Java 17/21、Spring Boot 3、MyBatis / JPA。
-> 聚焦 Spring 事务失效、空指针治理、并发安全与分层隔离等高频线上故障点。
-
----
-
-## 1. `@Transactional` 四大经典失效陷阱（Blocker 高发区）
-
-1. **同类内部 `this.method()` 自调用**：绕过 Spring AOP 代理，事务完全不生效！必须拆到独立 Service 或通过代理对象调用。
-2. **受检异常（Checked Exception）默认不回滚**：Spring 默认只对 `RuntimeException` 和 `Error` 回滚；业务事务一律显式写 **`@Transactional(rollbackFor = Exception.class)`**。
-3. **方法内 `try/catch` 吞掉异常**：异常被吞且未重新抛出（或未调用 `TransactionAspectSupport.currentTransactionStatus().setRollbackOnly()`），导致事务照常提交脏数据！
-4. **事务内执行耗时外部 HTTP/RPC 调用**：严重占用数据库连接池引发雪崩，应把外部调用移出事务或采用异步补偿/发件箱模式（Outbox）。
-
-```java
-// ✅ 正例：显式 rollbackFor + 严禁吞异常 + 只包裹 DB 写操作
-@Transactional(rollbackFor = Exception.class)
-public void cancelOrder(Long orderId, Long currentUserId) {
-    Order order = orderRepository.findByIdAndUserId(orderId, currentUserId)
-        .orElseThrow(() -> new BusinessException(ErrorCode.ORDER_NOT_FOUND));
-    if (!order.canCancel()) {
-        throw new BusinessException(ErrorCode.INVALID_ORDER_STATE);
-    }
-    order.markCancelled();
-    int updated = inventoryRepository.restoreStock(order.getSkuId(), order.getQuantity());
-    if (updated == 0) {
-        throw new BusinessException(ErrorCode.INVENTORY_RESTORE_FAILED);
-    }
-}
-```
+> 适用范围：Java 17 / 21、Spring Boot 3、JPA / MyBatis、Spring Security。
+> 聚焦 Spring 事务陷阱、JPA/HikariCP 性能雪崩、线程池安全、并发与空指针治理。
 
 ---
 
-## 2. 分层隔离与入参校验
-
-* **DTO 与 Entity 严格隔离**：Controller 层入参必须使用独立 Request DTO + `@Valid`（`jakarta.validation`），出参必须转换为 Response DTO，严禁直接把 JPA/MyBatis Entity 暴露为接口入参或返回值（防 Mass Assignment 与敏感字段泄露 + 防 JPA 懒加载序列化异常）。
-* **全局异常处理**：统一通过 `@RestControllerAdvice` 捕获业务异常、校验异常（`MethodArgumentNotValidException`）和兜底系统异常，绝不把 Java 堆栈直接返回前端。
+## 快速自检清单（Top 12 红线）
+1. `@Transactional` 必须显式写 `rollbackFor = Exception.class`
+2. 严禁同类内部 `this.method()` 自调用触发 `@Transactional`（AOP 代理失效）
+3. 事务内严禁 `try/catch` 吞异常，严禁夹杂耗时外部 HTTP/RPC 调用
+4. JPA 项目必须设置 `spring.jpa.open-in-view=false`，杜绝 View 层隐式 N+1 与连接泄漏
+5. Controller 入参用 Request DTO + `@Valid`，出参用 Response DTO，严禁暴露 Entity
+6. 禁止使用 `Executors.newCachedThreadPool()` / `newFixedThreadPool()`（无界队列/线程 OOM 风险）
+7. Spring Bean 默认单例，严禁在 Controller/Service 定义可变实例成员变量
+8. 金额计算一律使用 `BigDecimal(String)`，严禁 `double` / `float`
+9. 集合查询无结果返回 `List.of()` / 空集合，严禁返回 `null`
+10. 禁止共享非线程安全类（`SimpleDateFormat`），一律用 `java.time.*`
+11. 外部调用必配连接超时与读超时，流/连接必用 `try-with-resources`
+12. 开启 `server.shutdown=graceful` 与 Actuator `/actuator/health/liveness` & `readiness`
 
 ---
 
-## 3. 空指针（NPE）与类型安全治理
+## 1. `@Transactional` 深度避坑（线上事故第一大源头）
 
-* **善用 `Optional` 与显式判空**：Repository 单条查询返回 `Optional<T>`，禁止直接 `.get()`（用 `.orElseThrow()`）；常量放前面比对（`Objects.equals(a, b)` 或 `"PAID".equals(status)`）。
-* **集合不返回 `null`**：查询列表无结果时返回 `Collections.emptyList()` / `List.of()`，绝不返回 `null` 逼迫所有调用方判空。
-* **金额与高精度计算一律用 `BigDecimal`**（且用字符串构造 `new BigDecimal("0.1")`），严禁使用 `double` / `float` 算钱。
+1. **自调用失效**：`ServiceA.foo()` 直接调 `this.bar()`（`@Transactional` 标在 `bar` 上），不会经过 Spring CGLIB/JDK 代理，事务完全静默失效。解法：拆到另一个 Service，或使用 `TransactionTemplate` 编程式事务精准控制边界。
+2. **受检异常不回滚**：一律显式标注 `@Transactional(rollbackFor = Exception.class)`。
+3. **只读查询标 `readOnly = true`**：纯查询事务加 `@Transactional(readOnly = true)`，可跳过 Hibernate 脏检查（Dirty Checking）并支持读写分离路由。
+4. **事务传播与长事务**：切勿把外部支付/短信 HTTP 调用包进 DB 事务，否则下游超时 10 秒就会把 HikariCP 连接池（通常仅 10~30 条连接）瞬间打满导致全站雪崩。
 
 ---
 
-## 4. 并发安全与资源释放
+## 2. JPA / MyBatis 与 HikariCP 性能红线
 
-* **Spring Bean 默认单例**：Controller / Service / Component 中严禁定义可变的实例成员变量（会引发多线程串数据）。
-* **禁用非线程安全老类**：禁止共享 `SimpleDateFormat`，一律使用线程安全的 `java.time.format.DateTimeFormatter` / `Instant` / `LocalDateTime`。
-* **资源自动关闭**：所有流、连接、HTTP Response 必须使用 `try-with-resources`，外部调用必须配置连接超时与读取超时。
+* **强制关闭 Open Session In View（OSIV）**：
+  `spring.jpa.open-in-view=false`——否则整个 HTTP 请求生命周期（哪怕只是在序列化 JSON 或等外部接口）都会一直霸占一条数据库连接！
+* **根治 JPA N+1**：关联查询显式使用 `@EntityGraph` 或 JPQL `JOIN FETCH`；MyBatis 严禁在 Java `for` 循环中逐条调 Mapper，改用批量 `IN` 查询。
+* **分页查询严禁 `JOIN FETCH` 集合关联**：Hibernate 会在内存中拉全表再分页（`HHH90003004` 告警），必须拆成「先分页查主表 ID → 再按 ID 批量查子表」。
+
+---
+
+## 3. 线程池与异步并发红线
+
+* **严禁使用 `Executors` 默认工厂方法**：
+  - `newFixedThreadPool` / `newSingleThreadExecutor` 使用无界 `LinkedBlockingQueue`，高并发直接 OOM；
+  - `newCachedThreadPool` 最大线程数为 `Integer.MAX_VALUE`，突发流量直接打爆 CPU 和内存。
+* **必须显式配置有界 `ThreadPoolTaskExecutor`**（明确核心线程数、最大线程数、有界队列容量、有意义的线程名前缀及拒绝策略如 `CallerRunsPolicy`），并配置 `TaskDecorator` 透传 MDC `traceId` 与安全上下文！
+* **`CompletableFuture` 必须显式传入自定义线程池**，禁止把阻塞 I/O 丢进全局共享的 `ForkJoinPool.commonPool()`。
+
+---
+
+## 4. 安全、校验与全局异常处理
+
+* **Spring Security 权限下沉**：除了 URL 级拦截，核心 Service/Controller 方法使用 `@PreAuthorize` 或显式校验 `order.getUserId().equals(currentUserId)` 防止 IDOR 越权。
+* **分组校验**：新建与更新共用 DTO 时，利用 `@Validated(CreateGroup.class)` 区分必填约束；跨字段业务校验不漏网。
+* **统一异常兜底**：通过 `@RestControllerAdvice` 统一捕获 `BusinessException`、`MethodArgumentNotValidException`、`ConstraintViolationException` 和兜底 `Exception`，记录完整日志并只返回脱敏错误结构。
+
+---
+
+## 5. 空指针、精度与优雅停机
+
+* Repository 单条查询返回 `Optional<T>`，用 `.orElseThrow()` 替代裸 `.get()`；判等用 `Objects.equals(a, b)`。
+* 金额与汇率计算一律使用 `new BigDecimal("19.90")`（严禁 `new BigDecimal(0.1)` 浮点构造），除法必须显式指定 `RoundingMode`。
+* `application.yml` 开启优雅停机：`server.shutdown: graceful` + `spring.lifecycle.timeout-per-shutdown-phase: 30s`。

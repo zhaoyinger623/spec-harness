@@ -172,11 +172,11 @@ spec-harness pack auto .     # （可选）按自动识别出的技术栈，一�
 
 ## 五、内置深度规范库与标杆范例（离线可用，按需加载）
 
-`spec-harness` 采用 **“瘦入口 + 厚知识库 + 智能路由（`knowledge/INDEX.md`）”** 设计——内置 10 份经过行业验证、带 `❌ 反例 / ✅ 正例` 代码的中文深度规范，既足够专业厚实，又按改动文件动态加载不撑爆上下文：
+`spec-harness` 采用 **“瘦入口 + 厚知识库 + 智能路由（`knowledge/INDEX.md`）”** 设计——内置 **13 份**经过行业验证、带 Top 12 自检清单与 `❌ 反例 / ✅ 正例` 代码的中文深度规范，既足够厚实专业，又按改动文件动态加载不撑爆上下文：
 
-* **前端深度规范（`knowledge/frontend/`）**：`react-best-practices.md`（融合 Vercel React 最佳实践）、`vue-best-practices.md`（Vue 3 & Antfu 精华）、`typescript-strict.md`（Matt Pocock 严格类型模式）
-* **后端深度规范（`knowledge/backend/`）**：`nestjs-architecture.md`（NestJS 企业级分层与白名单）、`python-fastapi.md`（防异步阻塞 I/O 与 Pydantic v2）、`java-spring.md`（`@Transactional` 失效陷阱与 NPE 治理）
-* **全栈跨端红线（`knowledge/fullstack/`）**：`api-contract-design.md`、`security-owasp-baseline.md`（OWASP & Trail of Bits）、`database-transactions.md`（并发 CAS 与防 N+1）、`testing-strategy.md`
+* **前端深度规范（`knowledge/frontend/`）**：`react-best-practices.md`（Vercel 最佳实践 + 瀑布流/水合/性能）、`vue-best-practices.md`（Vue 3 + Pinia + Antfu + SSR 隔离）、`typescript-strict.md`（Matt Pocock 严格类型与品牌类型）、`ui-interaction-craft.md`（异步四态、防溢出与无障碍底线）
+* **后端深度规范（`knowledge/backend/`）**：`nestjs-architecture.md`（请求生命周期、白名单、优雅停机）、`python-fastapi.md`（防阻塞 I/O、`lifespan`、SQLAlchemy 2.0 异步避坑）、`java-spring.md`（`@Transactional` 四大陷阱、关闭 OSIV、有界线程池）
+* **全栈与生产运维红线（`knowledge/fullstack/`）**：`api-contract-design.md`、`security-owasp-baseline.md`（OWASP & Trail of Bits）、`database-transactions.md`（CAS 防超卖、零停机迁移）、`caching-and-queues.md`（Redis 穿透/击穿/雪崩、MQ 幂等与 DLQ）、`observability-logging.md`（TraceId 透传、脱敏、双探针）、`testing-strategy.md`
 * **真实标杆成品范例（`examples/cancel-order/`）**：完整展示了「用户取消订单并回滚库存」的 [`prd.md`](./examples/cancel-order/prd.md)、[`mini-spec.md`](./examples/cancel-order/mini-spec.md) 与 [`review-report.md`](./examples/cancel-order/review-report.md)，新人点开即知交付水准。
 
 ---

@@ -5,15 +5,18 @@
 
 ---
 
-## 一、按开发阶段与场景路由
+## 一、按开发阶段与业务场景路由
 
 | 当前任务场景 | 必读 / 推荐加载的知识文档 |
 | :--- | :--- |
-| **产品方案设计（PRD / 需求澄清）** | `knowledge/product-principles/product-framework.md` |
-| **前后端联调契约设计（API / 错误码 / 分页）** | `knowledge/fullstack/api-contract-design.md` |
+| **产品方案设计（PRD / 需求澄清 / MVP 裁剪）** | `knowledge/product-principles/product-framework.md` |
+| **前后端联调契约设计（API / 错误码 / 分页 / 幂等）** | `knowledge/fullstack/api-contract-design.md` |
+| **前端页面交互、表单、布局防溢出与无障碍** | `knowledge/frontend/ui-interaction-craft.md` |
 | **编写测试 / TDD / 修 Bug 补测** | `knowledge/fullstack/testing-strategy.md` |
 | **涉及鉴权、权限、用户输入、敏感数据** | `knowledge/fullstack/security-owasp-baseline.md` |
 | **涉及多表写操作、事务、库存/余额并发、慢查询** | `knowledge/fullstack/database-transactions.md` |
+| **涉及 Redis 缓存、异步任务、MQ 消费与重试** | `knowledge/fullstack/caching-and-queues.md` |
+| **涉及日志、链路追踪、报错监控与健康探针** | `knowledge/fullstack/observability-logging.md` |
 | **查看历史个人/团队复利避坑记录** | `knowledge/lessons-learned/README.md` |
 
 ---
@@ -23,8 +26,8 @@
 | 涉及技术栈 / 文件特征 | 编码与架构指南（事前写对） | CR 检查清单（事后严查） |
 | :--- | :--- | :--- |
 | **所有改动（每次必加载）** | `knowledge/fullstack/api-contract-design.md`（涉及接口时） | `knowledge/review-checklists/common-contract.md` |
-| **React / Next.js（`.tsx` / `.jsx`）** | `knowledge/frontend/react-best-practices.md`<br>`knowledge/frontend/typescript-strict.md` | `knowledge/review-checklists/frontend-react-vue.md` |
-| **Vue 3 / Nuxt（`.vue`）** | `knowledge/frontend/vue-best-practices.md`<br>`knowledge/frontend/typescript-strict.md` | `knowledge/review-checklists/frontend-react-vue.md` |
+| **React / Next.js（`.tsx` / `.jsx`）** | `knowledge/frontend/react-best-practices.md`<br>`knowledge/frontend/typescript-strict.md`<br>`knowledge/frontend/ui-interaction-craft.md` | `knowledge/review-checklists/frontend-react-vue.md` |
+| **Vue 3 / Nuxt（`.vue`）** | `knowledge/frontend/vue-best-practices.md`<br>`knowledge/frontend/typescript-strict.md`<br>`knowledge/frontend/ui-interaction-craft.md` | `knowledge/review-checklists/frontend-react-vue.md` |
 | **NestJS（后端 `.ts`）** | `knowledge/backend/nestjs-architecture.md`<br>`knowledge/frontend/typescript-strict.md` | `knowledge/review-checklists/backend-python-java-nestjs.md` |
 | **Python / FastAPI（`.py`）** | `knowledge/backend/python-fastapi.md` | `knowledge/review-checklists/backend-python-java-nestjs.md` |
 | **Java / Spring Boot（`.java`）** | `knowledge/backend/java-spring.md` | `knowledge/review-checklists/backend-python-java-nestjs.md` |
